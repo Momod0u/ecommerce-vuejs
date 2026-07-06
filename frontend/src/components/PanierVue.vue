@@ -2,6 +2,7 @@
 defineProps({
     panier: Array,
     totalArticles: Number,
+    prixTotal: String,
     numeroCommande: Number,
     erreurCommande: String
 });
@@ -10,119 +11,286 @@ defineEmits(['supprimerDuPanier', 'validerCommande', 'retourCatalogue']);
 </script>
 
 <template>
-  <main>
-    <h2>Mon Panier</h2>
+  <div class="panier-container">
+    <div class="panier-header">
+      <h2>🛒 Mon Panier</h2>
+      <span class="badge-total" v-if="totalArticles > 0">{{ totalArticles }}</span>
+    </div>
 
-    <!-- Message de succès -->
-    <div v-if="numeroCommande" class="succes">
-      <h3>✅ Commande validée !</h3>
-      <p>Numéro de commande : <strong>{{ numeroCommande }}</strong></p>
+    <!-- Message succès -->
+    <div v-if="numeroCommande" class="succes-card">
+      <div class="succes-icon">🎉</div>
+      <h3>Commande validée !</h3>
+      <p>Numéro : <strong>#{{ numeroCommande }}</strong></p>
       <button class="btn-retour" @click="$emit('retourCatalogue')">
-        Retour au catalogue
+        Continuer
       </button>
     </div>
 
     <div v-else>
+
+      <!-- Panier vide -->
       <div v-if="panier.length === 0" class="panier-vide">
-        <p>Votre panier est vide.</p>
-        <button class="btn-retour" @click="$emit('retourCatalogue')">
-          Retour au catalogue
-        </button>
+        <div class="vide-icon">🛒</div>
+        <p>Votre panier est vide</p>
       </div>
+
+      <!-- Liste articles -->
       <div v-else>
         <div class="panier-liste">
           <div class="panier-article" v-for="article in panier" :key="article.id">
-            <span class="article-nom">{{ article.nom }}</span>
-            <span class="article-quantite">Qté : {{ article.quantite }}</span>
-            <button class="btn-supprimer" @click="$emit('supprimerDuPanier', article.id)">
-              ✕ Retirer
+            <div class="article-image">
+              <img :src="article.image" :alt="article.nom" />
+            </div>
+            <div class="article-info">
+              <h4>{{ article.nom }}</h4>
+              <span class="article-prix">{{ article.prix }} €</span>
+              <span class="article-qte">Qté : {{ article.quantite }}</span>
+            </div>
+            <button class="btn-retirer" @click="$emit('supprimerDuPanier', article.id)">
+              ✕
             </button>
           </div>
         </div>
-        <div class="panier-total">
-          <p>Total articles : <strong>{{ totalArticles }}</strong></p>
+
+        <!-- Résumé -->
+        <div class="panier-resume">
+          <div class="resume-ligne">
+            <span>Total articles</span>
+            <strong>{{ totalArticles }}</strong>
+          </div>
+          <div class="resume-ligne total">
+            <span>Prix total</span>
+            <strong class="prix-total">{{ prixTotal }} €</strong>
+          </div>
         </div>
+
+        <!-- Erreur -->
         <div v-if="erreurCommande" class="erreur">
           ⚠️ {{ erreurCommande }}
         </div>
-        <div class="panier-actions">
-          <button class="btn-retour" @click="$emit('retourCatalogue')">
-            Retour au catalogue
-          </button>
-          <button class="btn-valider" @click="$emit('validerCommande')">
-            Valider la commande
-          </button>
-        </div>
+
+        <!-- Bouton valider -->
+        <button class="btn-valider" @click="$emit('validerCommande')">
+          ✅ Valider la commande
+        </button>
       </div>
+
     </div>
-  </main>
+  </div>
 </template>
 
 <style scoped>
-main { padding: 32px; }
-main h2 { margin-bottom: 24px; color: #2c3e50; }
-.panier-vide { text-align: center; margin-top: 48px; color: #7f8c8d; }
-.panier-liste { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.panier-container {
+  padding: 24px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.panier-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.panier-header h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1a1a2e;
+}
+
+.badge-total {
+  background: #e94560;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+/* Panier vide */
+.panier-vide {
+  text-align: center;
+  padding: 48px 20px;
+  color: #888;
+}
+
+.vide-icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+
+/* Liste articles */
+.panier-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
 .panier-article {
-  background: white;
-  border-radius: 10px;
-  padding: 16px 24px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.article-image {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #eee;
+  flex-shrink: 0;
+}
+
+.article-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.article-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.article-info h4 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.article-prix {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #e94560;
+}
+
+.article-qte {
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.btn-retirer {
+  background: #fff0f3;
+  color: #e94560;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn-retirer:hover {
+  background: #e94560;
+  color: white;
+}
+
+/* Résumé */
+.panier-resume {
+  background: #f8f9fa;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.resume-ligne {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  font-size: 0.9rem;
+  color: #555;
 }
-.article-nom { font-weight: bold; color: #2c3e50; }
-.article-quantite { color: #7f8c8d; }
-.btn-supprimer {
-  background: #e74c3c;
-  color: white;
-  border: none;
-  padding: 8px 14px;
-  border-radius: 6px;
-  cursor: pointer;
+
+.resume-ligne.total {
+  border-top: 1px solid #e0e0e0;
+  padding-top: 8px;
+  margin-top: 4px;
 }
-.panier-total {
-  background: white;
+
+.prix-total {
+  font-size: 1.2rem;
+  color: #e94560;
+}
+
+/* Erreur */
+.erreur {
+  background: #fff0f3;
+  color: #e94560;
   border-radius: 10px;
-  padding: 16px 24px;
-  margin-bottom: 24px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-  font-size: 1.1rem;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
 }
-.panier-actions { display: flex; gap: 16px; }
-.btn-retour {
-  background: #7f8c8d;
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1rem;
-}
+
+/* Bouton valider */
 .btn-valider {
-  background: #2980b9;
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #e94560, #c0392b);
   color: white;
   border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
   font-size: 1rem;
+  font-weight: 700;
+  transition: all 0.3s ease;
 }
-.succes {
+
+.btn-valider:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(233, 69, 96, 0.4);
+}
+
+/* Succès */
+.succes-card {
   background: #d5f5e3;
-  border-radius: 10px;
+  border-radius: 16px;
   padding: 24px;
   text-align: center;
   color: #1e8449;
 }
-.succes h3 { font-size: 1.4rem; margin-bottom: 12px; }
-.succes p { margin-bottom: 20px; font-size: 1.1rem; }
-.erreur {
-  background: #fadbd8;
-  color: #c0392b;
-  border-radius: 8px;
-  padding: 12px 16px;
+
+.succes-icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+
+.succes-card h3 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.succes-card p {
   margin-bottom: 16px;
+  font-size: 0.95rem;
+}
+
+.btn-retour {
+  background: #27ae60;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 </style>

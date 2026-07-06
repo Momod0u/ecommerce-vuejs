@@ -8,7 +8,6 @@ import AdminVue from './components/AdminVue.vue';
 
 const produits = ref([]);
 const panier = ref([]);
-const vueActive = ref('catalogue');
 const numeroCommande = ref(null);
 const erreurCommande = ref('');
 
@@ -50,6 +49,10 @@ const totalArticles = computed(() => {
     return panier.value.reduce((acc, a) => acc + a.quantite, 0);
 });
 
+const prixTotal = computed(() => {
+    return panier.value.reduce((acc, a) => acc + (a.prix * a.quantite), 0).toFixed(2);
+});
+
 const validerCommande = async () => {
     try {
         erreurCommande.value = '';
@@ -63,13 +66,8 @@ const validerCommande = async () => {
 }
 
 const retourCatalogue = () => {
-    vueActive.value = 'catalogue';
     numeroCommande.value = null;
 }
-
-const toggleCatalogue = () => { vueActive.value = 'catalogue'; }
-const togglePanier = () => { vueActive.value = 'panier'; }
-const toggleAdmin = () => { vueActive.value = 'admin'; }
 
 const ajouterProduit = async (data) => {
     await api.post('/produits', data);
@@ -90,45 +88,44 @@ const supprimerProduit = async (id) => {
 <template>
   <div class="app">
 
-    <HeaderApp
-      :totalArticles="totalArticles"
-      :vueActive="vueActive"
-      @toggleCatalogue="toggleCatalogue"
-      @togglePanier="togglePanier"
-      @toggleAdmin="toggleAdmin"
-    />
+    <HeaderApp :totalArticles="totalArticles" />
 
-    <Transition name="fade" mode="out-in">
+    <!-- Layout principal -->
+    <div class="layout">
 
+      <!-- Gauche : Catalogue -->
+      <div class="section-catalogue">
+        <CatalogueProduits
+          :produits="produits"
+          @ajouterAuPanier="ajouterAuPanier"
+        />
+      </div>
+
+      <!-- Droite : Panier -->
+      <div class="section-panier">
+        <PanierVue
+          :panier="panier"
+          :totalArticles="totalArticles"
+          :prixTotal="prixTotal"
+          :numeroCommande="numeroCommande"
+          :erreurCommande="erreurCommande"
+          @supprimerDuPanier="supprimerDuPanier"
+          @validerCommande="validerCommande"
+          @retourCatalogue="retourCatalogue"
+        />
+      </div>
+
+    </div>
+
+    <!-- Bas : Admin -->
+    <div class="section-admin">
       <AdminVue
-        v-if="vueActive === 'admin'"
-        key="admin"
         :produits="produits"
         @ajouterProduit="ajouterProduit"
         @modifierProduit="modifierProduit"
         @supprimerProduit="supprimerProduit"
       />
-
-      <CatalogueProduits
-        v-else-if="vueActive === 'catalogue'"
-        key="catalogue"
-        :produits="produits"
-        @ajouterAuPanier="ajouterAuPanier"
-      />
-
-      <PanierVue
-        v-else
-        key="panier"
-        :panier="panier"
-        :totalArticles="totalArticles"
-        :numeroCommande="numeroCommande"
-        :erreurCommande="erreurCommande"
-        @supprimerDuPanier="supprimerDuPanier"
-        @validerCommande="validerCommande"
-        @retourCatalogue="retourCatalogue"
-      />
-
-    </Transition>
+    </div>
 
   </div>
 </template>
@@ -149,20 +146,29 @@ body {
 <style scoped>
 .app {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: all 0.3s ease;
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 0;
+  flex: 1;
 }
 
-.fade-enter-from {
-  opacity: 0;
-  transform: translateY(20px);
+.section-catalogue {
+  border-right: 1px solid #e0e0e0;
+  min-height: 60vh;
 }
 
-.fade-leave-to {
-  opacity: 0;
-  transform: translateY(-20px);
+.section-panier {
+  background: white;
+  min-height: 60vh;
+}
+
+.section-admin {
+  border-top: 2px solid #e0e0e0;
+  background: #f8f9fa;
 }
 </style>
